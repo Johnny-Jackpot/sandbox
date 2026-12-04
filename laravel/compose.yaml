@@ -16,7 +16,10 @@ services:
       context: docker/php
     volumes:
       - ./:/var/www/html
+      - vendor-data:/var/www/html/vendor
+      - node-modules-data:/var/www/html/node_modules
       - ./docker/php/xdebug.ini:/usr/local/etc/php/conf.d/zz-xdebug.ini:ro
+      - ./docker/php/opcache.ini:/usr/local/etc/php/conf.d/zz-opcache.ini:ro
     environment:
       PHP_IDE_CONFIG: serverName=laravel-docker
     extra_hosts:
@@ -27,11 +30,12 @@ services:
   vite:
     build:
       context: docker/php
-    command: sh -c "[ -d node_modules ] && npm run dev -- --host 0.0.0.0 || sleep infinity"
+    command: sh -c "[ -d node_modules/vite ] && npm run dev -- --host 0.0.0.0 || sleep infinity"
     ports:
       - "5173:5173"
     volumes:
       - ./:/var/www/html
+      - node-modules-data:/var/www/html/node_modules
     depends_on:
       - app
 
@@ -49,3 +53,5 @@ services:
 
 volumes:
   db-data:
+  vendor-data:
+  node-modules-data:
